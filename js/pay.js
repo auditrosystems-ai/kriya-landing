@@ -3,18 +3,18 @@
 (function () {
   const form = document.getElementById('payForm'); if (!form) return;
   const API = 'https://app.kriyasystems.in/billing/kriya-subscribe';
-  const PRICE = { basic: { monthly: 499, yearly: 4999 }, pro: { monthly: 899, yearly: 8999 } };
+  const PRICE = { basic: { monthly: 499, yearly: 4999 }, pro: { monthly: 899, yearly: 8999 }, business: { monthly: 1499, yearly: 14999 } };
   const $ = s => form.querySelector(s), msg = $('.f-msg'), btn = $('#payBtn');
   const inr = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const qs = new URLSearchParams(location.search);
-  const st = { plan: qs.get('plan') === 'basic' ? 'basic' : 'pro', billing: qs.get('billing') === 'yearly' ? 'yearly' : 'monthly' };
+  const st = { plan: ['basic', 'business'].includes(qs.get('plan')) ? qs.get('plan') : 'pro', billing: qs.get('billing') === 'yearly' ? 'yearly' : 'monthly' };
   // ?lock=1 (renewal links from a customer's CRM): the plan is fixed, only monthly/yearly can be chosen.
   if (qs.get('lock') === '1') { const row = $('#pPlan').closest('.f'); if (row) row.style.display = 'none'; }
 
   const render = () => {
     [['#pPlan', 'plan'], ['#pBill', 'billing']].forEach(([sel, k]) => form.querySelectorAll(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === st[k])));
     const base = PRICE[st.plan][st.billing], gst = Math.round(base * 18) / 100, tot = Math.round((base + gst) * 100) / 100;
-    $('#sLabel').textContent = 'Kriya ' + (st.plan === 'pro' ? 'Pro' : 'Basic') + ', ' + st.billing;
+    $('#sLabel').textContent = 'Kriya ' + ({ basic: 'Basic', pro: 'Pro', business: 'Business' })[st.plan] + ', ' + st.billing;
     $('#sBase').textContent = inr(base); $('#sGst').textContent = inr(gst); $('#sTot').textContent = inr(tot);
     $('#sPer').textContent = 'Total per ' + (st.billing === 'yearly' ? 'year' : 'month');
     btn.textContent = 'Pay ' + inr(tot) + ' securely';
